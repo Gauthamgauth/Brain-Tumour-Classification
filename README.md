@@ -176,8 +176,8 @@ To run Brain Tumor Classification locally, follow these steps:
 
 1. Clone the repository:
 ```
-git clone https://github.com/Gauthamgauth/Brain-Tumour-Classification-.git
-cd Brain-Tumour-Classification-
+git clone https://github.com/Gauthamgauth/Brain-Tumour-Classification.git
+cd Brain-Tumour-Classification
 ```
 
 2. Set up a virtual environment:
