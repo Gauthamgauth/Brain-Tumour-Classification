@@ -1,0 +1,26 @@
+# Dataset (too large for GitHub - download separately, see README)
+data/
+archive (18)/
+*.zip
+
+# Trained models (too large for GitHub)
+*.h5
+*.keras
+# ...except the final model, which the Streamlit demo needs (27 MB, under GitHub's 100 MB limit)
+!brain_tumor_efficientnetb0_finetuned.h5
+
+# Old experiments / scratch files
+Untitled*.ipynb
+CNN brain tumor
+Brain Tumor .ipynb
+untitled.txt
+test_plot.png
+
+# Generated plots
+results/
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.env
