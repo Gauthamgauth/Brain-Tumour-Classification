@@ -161,6 +161,44 @@ The pipeline follows the following sequence of steps:
 - These results come from the original experiment in the notebook (trained without augmentation). Re-running the script may give slightly different numbers because it holds out 20% of the training data for validation.
 - Glioma has the lowest recall (72%), because some glioma scans are confused with meningioma. This is the main area for future improvement.
 
+## 9. Limitations
+
+---
+
+The 89% test accuracy only holds for MRI images that look like the training data. When the model was tested with brain MRI images from other sources (radiology websites), it failed on high-grade gliomas:
+
+| Test image (from the internet) | True class | Model prediction | Glioma probability |
+|-------------------------------|------------|------------------|--------------------|
+| High-grade glioma, axial T1   | Glioma     | No tumor (87%)   | 0.1%               |
+| Glioblastoma, axial T1 contrast-enhanced | Glioma | Meningioma (66%) | 0.9%           |
+| Glioblastoma with a colored highlight | Glioma | No tumor (80%) | 0.4%               |
+
+### Why this happens: dataset bias (shortcut learning)
+
+Investigating the training data showed that each class in this Kaggle dataset comes mostly from a different source, so the classes differ in ways unrelated to the tumor itself:
+
+| Class      | Typical training images | Average brightness (0–255) |
+|------------|-------------------------|----------------------------|
+| Glioma     | Dark, contrast-enhanced scans, mostly side (sagittal) and front (coronal) views, with faint, poorly defined tumors | 33 |
+| Meningioma | Bright, clearly outlined round masses | 44 |
+| Pituitary  | Mixed | 49 |
+| No tumor   | Bright, top-down (axial) slices from various scan types | 59 |
+
+As a result, the model partly learned shortcuts instead of tumor features:
+
+- A **bright, top-down slice** looks like a typical "no tumor" image, so a subtle glioma on such a slice is predicted as **no tumor**.
+- A **bright, clearly outlined mass** looks like a typical "meningioma", so a ring-enhancing **glioblastoma** is predicted as **meningioma**.
+
+Converting the images to grayscale or matching their brightness to the training data did not fix the predictions (the glioma probability stayed below 2%). This confirms that the problem is missing variety in the training data, not the preprocessing.
+
+The test set has the same bias as the training set, so the 89% accuracy does not reveal this problem. It only became visible when the model was tested on real-world images.
+
+### Other limitations
+
+- Trained on a single public dataset of 2D MRI slices; it has not been validated on clinical data.
+- It always predicts one of the four classes, even for other conditions (e.g., brain metastases) or for images that are not brain MRI scans.
+- Images with annotations, colored overlays, or heavy compression (e.g., internet thumbnails) are outside the training distribution.
+
 ## Technologies Used
 - **Python:** Core programming language for the project.
 - **TensorFlow / Keras:** Used to build, train, and fine-tune the deep learning model.
@@ -241,8 +279,10 @@ jupyter notebook Brain_Tumor_Classification.ipynb
 - An MRI scan of a healthy brain → **Predicted: notumor**
 
 ## Future Improvements
+- Fix the dataset bias by adding more varied glioma data, such as axial contrast-enhanced slices from the BraTS dataset (high-grade gliomas and glioblastomas). Include tumor-free slices from the same scans in the "no tumor" class, so the model cannot learn a new source-based shortcut.
+- Evaluate on an external test set from a different source, not only on the Kaggle test split.
 - Improve glioma recall using class weights, more augmentation, or a larger model (EfficientNetB3 / ResNet50).
-- Add Grad-CAM visualizations to show which regions of the MRI the model focuses on.
+- Add Grad-CAM visualizations to show which regions of the MRI the model focuses on, to check whether it looks at the tumor or at shortcuts such as brightness and scan view.
 - Deploy the Streamlit app with Docker for a reproducible environment.
 
 ## Contributing

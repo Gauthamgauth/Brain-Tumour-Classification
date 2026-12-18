@@ -119,5 +119,8 @@ if confidence < LOW_CONFIDENCE:
     )
 
 st.caption(
-    ":material/info: For educational and research purposes only. Not a medical diagnosis."
+    ":material/info: **Limitations:** the model was trained on a single Kaggle dataset and works best on "
+    "plain grayscale MRI slices like the sample images. Images from other sources, especially high-grade "
+    "gliomas such as glioblastoma, may be misclassified as no tumor or meningioma. "
+    "For educational and research purposes only. Not a medical diagnosis."
 )
